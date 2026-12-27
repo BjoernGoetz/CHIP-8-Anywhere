@@ -22,12 +22,26 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Build and test
-        run: ./build.sh
+        run: ./build.sh terminal
       - run: tar czf chip8-terminal-${{ matrix.target }}.tar.gz -C build chip8
       - uses: actions/upload-artifact@v4
         with:
           name: chip8-terminal-${{ matrix.target }}
           path: chip8-terminal-${{ matrix.target }}.tar.gz
+
+  build-desktop:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: linux-x86_64
+          - os: macos-latest
+            target: macos-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build and test
+        run: ./build.sh desktop
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
