@@ -2,6 +2,7 @@
 set -e
 
 export SDL_VIDEODRIVER=dummy
+export CHIP8_AUDIO_DUMP=/dev/null
 
 # ROM: wait for the delay timer, then stop at an unknown opcode.
 #   6006  V0 = 6
