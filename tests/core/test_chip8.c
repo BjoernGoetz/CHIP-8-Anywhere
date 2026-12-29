@@ -6,6 +6,9 @@
 void *chip8_platform_alloc(size_t size) { return malloc(size); }
 void chip8_platform_free(void *ptr) { free(ptr); }
 
+static uint8_t random_byte;
+uint8_t chip8_platform_random(void) { return random_byte; }
+
 static struct chip8 *c;
 
 void setUp(void) { c = chip8_create(); }
@@ -429,6 +432,31 @@ static const char *read_display_row(const struct chip8 *m, int x, int y) {
     row[bit] = m->display[y][x + bit] ? '1' : '0';
   }
   return row;
+}
+
+static void test_CXNN_sets_vx_to_random_and_nn(void) {
+  const struct {
+    uint16_t opcode;
+    uint8_t random;
+    uint8_t x;
+    uint8_t expected_vx;
+  } cases[] = {
+      {0xC470, 0xFF, 0x4, 0x70},
+      {0xC0FF, 0xAB, 0x0, 0xAB},
+      {0xCF0F, 0x5A, 0xF, 0x0A},
+      {0xC300, 0xFF, 0x3, 0x00},
+  };
+
+  for (size_t n = 0; n < sizeof cases / sizeof cases[0]; n++) {
+    reset_machine();
+    load_instruction(c, cases[n].opcode);
+    random_byte = cases[n].random;
+
+    struct chip8_step_result r = chip8_step(c);
+
+    TEST_ASSERT_EQUAL(CHIP8_STEP_OK, r.status);
+    TEST_ASSERT_EQUAL_HEX8(cases[n].expected_vx, c->v[cases[n].x]);
+  }
 }
 
 static void test_DXYN_draws_sprite_row(void) {
@@ -1193,6 +1221,7 @@ int main(void) {
   RUN_TEST(test_8XY6_shifts_right_by_one);
   RUN_TEST(test_8XY7_sets_vx_to_vy_minus_vx);
   RUN_TEST(test_8XYE_shifts_left_by_one);
+  RUN_TEST(test_CXNN_sets_vx_to_random_and_nn);
   RUN_TEST(test_DXYN_draws_sprite_row);
   RUN_TEST(test_DXYN_draws_n_rows);
   RUN_TEST(test_DXYN_xors_sprite_onto_display);

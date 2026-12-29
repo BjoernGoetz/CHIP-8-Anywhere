@@ -3,9 +3,11 @@
 #include "emulator.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 
 void *chip8_platform_alloc(size_t size) { return malloc(size); }
 void chip8_platform_free(void *ptr) { free(ptr); }
+uint8_t chip8_platform_random(void) { return (uint8_t)rand(); }
 
 static size_t read_rom_file(const char *path, uint8_t *rom, size_t max) {
   FILE *f = fopen(path, "rb");
@@ -31,6 +33,7 @@ int main(int argc, char **argv) {
     return 1;
   }
 
+  srand((unsigned)time(NULL));
   struct chip8 *c = chip8_create();
   chip8_load_rom(c, rom, size);
 

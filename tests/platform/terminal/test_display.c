@@ -5,6 +5,7 @@
 
 void *chip8_platform_alloc(size_t size) { return malloc(size); }
 void chip8_platform_free(void *ptr) { free(ptr); }
+uint8_t chip8_platform_random(void) { return 0; }
 
 static struct chip8 *c;
 
