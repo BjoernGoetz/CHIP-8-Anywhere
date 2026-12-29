@@ -60,6 +60,10 @@ static void execute_6XNN_set_vx(struct chip8 *c, uint16_t opcode) {
   c->v[(opcode & 0x0F00) >> 8] = opcode & 0x00FF;
 }
 
+static void execute_BNNN_jump_plus_v0(struct chip8 *c, uint16_t opcode) {
+  c->pc = (opcode & 0x0FFF) + c->v[0];
+}
+
 static void execute_CXNN_set_vx_to_random(struct chip8 *c, uint16_t opcode) {
   c->v[(opcode & 0x0F00) >> 8] = chip8_platform_random() & (opcode & 0x00FF);
 }
@@ -298,6 +302,7 @@ static const struct instruction instructions[] = {
     {0xF00F, 0x800E, execute_8XYE_shift_left},
     {0xF00F, 0x9000, execute_9XY0_skip_if_vx_not_equals_vy},
     {0xF000, 0xA000, execute_ANNN_set_i},
+    {0xF000, 0xB000, execute_BNNN_jump_plus_v0},
     {0xF000, 0xC000, execute_CXNN_set_vx_to_random},
     {0xF000, 0xD000, execute_DXYN_draw},
     {0xF0FF, 0xE09E, execute_EX9E_skip_if_key_pressed},

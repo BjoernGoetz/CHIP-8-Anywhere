@@ -380,6 +380,29 @@ static void test_ANNN_sets_i_to_nnn(void) {
   }
 }
 
+static void test_BNNN_jumps_to_nnn_plus_v0(void) {
+  const struct {
+    uint16_t opcode;
+    uint8_t v0;
+    uint16_t expected_pc;
+  } cases[] = {
+      {0xB300, 0x10, 0x310},
+      {0xB228, 0x00, 0x228},
+      {0xBA00, 0xFF, 0xAFF},
+  };
+
+  for (size_t n = 0; n < sizeof cases / sizeof cases[0]; n++) {
+    reset_machine();
+    load_instruction(c, cases[n].opcode);
+    c->v[0] = cases[n].v0;
+
+    struct chip8_step_result r = chip8_step(c);
+
+    TEST_ASSERT_EQUAL(CHIP8_STEP_OK, r.status);
+    TEST_ASSERT_EQUAL_HEX16(cases[n].expected_pc, c->pc);
+  }
+}
+
 static void test_6XNN_sets_vx_to_nn(void) {
   const struct {
     uint16_t opcode;
@@ -1210,6 +1233,7 @@ int main(void) {
   RUN_TEST(test_5XY0_skips_if_vx_equals_vy);
   RUN_TEST(test_9XY0_skips_if_vx_not_equals_vy);
   RUN_TEST(test_ANNN_sets_i_to_nnn);
+  RUN_TEST(test_BNNN_jumps_to_nnn_plus_v0);
   RUN_TEST(test_6XNN_sets_vx_to_nn);
   RUN_TEST(test_7XNN_adds_nn_to_vx);
   RUN_TEST(test_8XY0_set_vx_to_value_of_vy);
