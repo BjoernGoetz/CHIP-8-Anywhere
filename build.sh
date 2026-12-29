@@ -10,7 +10,7 @@ CORE="core/chip8.c"
 COMMON="platform/common/main.c platform/common/emulator.c"
 TERMINAL="platform/terminal/clock.c platform/terminal/display.c \
     platform/terminal/keyboard.c platform/terminal/sound.c"
-DESKTOP="platform/terminal/clock.c platform/null/display.c \
+DESKTOP="platform/terminal/clock.c platform/sdl2/display.c \
     platform/null/keyboard.c platform/null/sound.c"
 
 UNITY="-isystem third_party/unity third_party/unity/unity.c"
@@ -34,9 +34,16 @@ build_terminal() {
 }
 
 build_desktop() {
-    gcc $CFLAGS $POSIX -o build/chip8_desktop $DESKTOP $COMMON $CORE
+    # Homebrew's SDL2 is sdl2-compat, which loads SDL3 with dlopen and finds
+    # it through its own rpath. The address sanitizer intercepts dlopen, so
+    # that rpath isn't searched: we add SDL3's directory as our own.
+    SDL3=$(brew --prefix sdl3 2> /dev/null || true)
+    SDL="$(sdl2-config --cflags | sed 's/-I/-isystem /g') $(sdl2-config --libs) \
+        ${SDL3:+-Wl,-rpath,$SDL3/lib}"
+
+    gcc $CFLAGS $POSIX -o build/chip8_desktop $DESKTOP $COMMON $CORE $SDL
     gcc $CFLAGS $POSIX $SANITIZE -o build/chip8_desktop_sanitized \
-        $DESKTOP $COMMON $CORE
+        $DESKTOP $COMMON $CORE $SDL
 
     ./tests/platform/desktop/smoke.sh
 }

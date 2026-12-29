@@ -1,6 +1,8 @@
 #!/bin/sh
 set -e
 
+export SDL_VIDEODRIVER=dummy
+
 # ROM: wait for the delay timer, then stop at an unknown opcode.
 #   6006  V0 = 6
 #   F015  DT = V0
