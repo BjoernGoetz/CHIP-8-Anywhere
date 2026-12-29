@@ -282,6 +282,9 @@ struct instruction {
 };
 
 static const struct instruction instructions[] = {
+    /* 0NNN runs COSMAC VIP machine code at NNN. Not supported by design: it
+     * would need an 1802 CPU emulator, and stopping on it as an unknown
+     * opcode shows where a ROM hits it. */
     {0xFFFF, 0x00E0, execute_00E0_clear_screen},
     {0xFFFF, 0x00EE, execute_00EE_return},
     {0xF000, 0x1000, execute_1NNN_jump},

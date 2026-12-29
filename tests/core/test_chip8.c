@@ -110,6 +110,21 @@ static void test_step_reports_unknown_opcode(void) {
   TEST_ASSERT_EQUAL_HEX16(0xE000, r.opcode);
 }
 
+/* 0NNN runs COSMAC VIP machine code, which this emulator doesn't support by
+ * design: stopping shows where a ROM hits it, ignoring it would hide that. */
+static void test_0NNN_is_not_supported(void) {
+  const uint16_t opcodes[] = {0x0000, 0x0123, 0x0FFF};
+
+  for (size_t n = 0; n < sizeof opcodes / sizeof opcodes[0]; n++) {
+    reset_machine();
+    load_instruction(c, opcodes[n]);
+
+    struct chip8_step_result r = chip8_step(c);
+
+    TEST_ASSERT_EQUAL(CHIP8_STEP_UNKNOWN_OPCODE, r.status);
+  }
+}
+
 static void test_00E0_clears_display(void) {
   load_instruction(c, 0x00E0);
 
@@ -1220,6 +1235,7 @@ int main(void) {
   RUN_TEST(test_is_sound_active_only_while_sound_timer_is_nonzero);
   RUN_TEST(test_set_key_presses_and_releases_key);
   RUN_TEST(test_step_reports_unknown_opcode);
+  RUN_TEST(test_0NNN_is_not_supported);
   RUN_TEST(test_00E0_clears_display);
   RUN_TEST(test_step_advances_pc_to_next_instruction);
   RUN_TEST(test_step_executes_instruction_at_pc);
