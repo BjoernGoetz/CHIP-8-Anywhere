@@ -1,4 +1,5 @@
 #include "chip8.h"
+#include "chip8_font.h"
 #include "chip8_internal.h"
 #include "chip8_platform.h"
 #include <stdint.h>
@@ -10,6 +11,14 @@
 struct chip8 *chip8_create(void) {
   struct chip8 *c = chip8_platform_alloc(sizeof(struct chip8));
   c->pc = CHIP8_PROGRAM_START;
+
+  for (int digit = 0; digit < 16; digit++) {
+    for (int row = 0; row < CHIP8_FONT_SPRITE_SIZE; row++) {
+      c->memory[CHIP8_FONT_ADDRESS + digit * CHIP8_FONT_SPRITE_SIZE + row] =
+          chip8_font_sprites[digit][row];
+    }
+  }
+
   return c;
 }
 
@@ -185,6 +194,12 @@ static void execute_FX1E_add_vx_to_i(struct chip8 *c, uint16_t opcode) {
   c->i += c->v[x];
 }
 
+static void execute_FX29_set_i_to_font_sprite(struct chip8 *c,
+                                              uint16_t opcode) {
+  uint8_t x = (opcode & 0x0F00) >> 8;
+  c->i = CHIP8_FONT_ADDRESS + (c->v[x]) * CHIP8_FONT_SPRITE_SIZE;
+}
+
 static void execute_FX15_set_delay_timer_to_vx(struct chip8 *c,
                                                uint16_t opcode) {
   uint8_t x_reg = (opcode & 0x0F00) >> 8;
@@ -315,6 +330,7 @@ static const struct instruction instructions[] = {
     {0xF0FF, 0xF015, execute_FX15_set_delay_timer_to_vx},
     {0xF0FF, 0xF018, execute_FX18_set_sound_timer_to_vx},
     {0xF0FF, 0xF01E, execute_FX1E_add_vx_to_i},
+    {0xF0FF, 0xF029, execute_FX29_set_i_to_font_sprite},
     {0xF0FF, 0xF033, execute_FX33_store_bcd},
     {0xF0FF, 0xF055, execute_FX55_store_registers},
     {0xF0FF, 0xF065, execute_FX65_load_registers},

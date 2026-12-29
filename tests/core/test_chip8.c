@@ -1,3 +1,4 @@
+#include "chip8_font.h"
 #include "chip8_internal.h"
 #include "unity.h"
 #include <stdlib.h>
@@ -730,6 +731,33 @@ static void test_FX55_increments_i_by_x_plus_1(void) {
   TEST_ASSERT_EQUAL_HEX16(0x304, c->i);
 }
 
+static void test_FX29_points_i_to_font_sprite_of_vx(void) {
+  const struct {
+    uint16_t opcode;
+    uint8_t x;
+    uint8_t digit;
+  } cases[] = {
+      {0xFF29, 0xF, 0x0}, {0xFE29, 0xE, 0x1}, {0xFD29, 0xD, 0x2},
+      {0xFC29, 0xC, 0x3}, {0xFB29, 0xB, 0x4}, {0xFA29, 0xA, 0x5},
+      {0xF929, 0x9, 0x6}, {0xF829, 0x8, 0x7}, {0xF729, 0x7, 0x8},
+      {0xF629, 0x6, 0x9}, {0xF529, 0x5, 0xA}, {0xF429, 0x4, 0xB},
+      {0xF329, 0x3, 0xC}, {0xF229, 0x2, 0xD}, {0xF129, 0x1, 0xE},
+      {0xF029, 0x0, 0xF},
+  };
+
+  for (size_t n = 0; n < sizeof cases / sizeof cases[0]; n++) {
+    reset_machine();
+    load_instruction(c, cases[n].opcode);
+    c->v[cases[n].x] = cases[n].digit;
+
+    struct chip8_step_result r = chip8_step(c);
+
+    TEST_ASSERT_EQUAL(CHIP8_STEP_OK, r.status);
+    TEST_ASSERT_EQUAL_HEX8_ARRAY(chip8_font_sprites[cases[n].digit],
+                                 &c->memory[c->i], CHIP8_FONT_SPRITE_SIZE);
+  }
+}
+
 static void test_FX33_stores_vx_as_decimal_digits(void) {
   const struct {
     uint16_t opcode;
@@ -1271,6 +1299,7 @@ int main(void) {
   RUN_TEST(test_FX65_increments_i_by_x_plus_1);
   RUN_TEST(test_FX55_stores_v0_to_vx_in_memory);
   RUN_TEST(test_FX55_increments_i_by_x_plus_1);
+  RUN_TEST(test_FX29_points_i_to_font_sprite_of_vx);
   RUN_TEST(test_FX33_stores_vx_as_decimal_digits);
   RUN_TEST(test_FX1E_adds_vx_to_i);
   RUN_TEST(test_FX07_sets_vx_to_delay_timer);
