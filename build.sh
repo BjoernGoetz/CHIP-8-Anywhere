@@ -11,7 +11,7 @@ COMMON="platform/common/main.c platform/common/emulator.c"
 TERMINAL="platform/terminal/clock.c platform/terminal/display.c \
     platform/terminal/keyboard.c platform/terminal/sound.c"
 DESKTOP="platform/terminal/clock.c platform/sdl2/display.c \
-    platform/null/keyboard.c platform/null/sound.c"
+    platform/sdl2/keyboard.c platform/null/sound.c"
 
 UNITY="-isystem third_party/unity third_party/unity/unity.c"
 MINIAUDIO="-isystem third_party/miniaudio -lm"
